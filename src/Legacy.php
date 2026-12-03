@@ -70,6 +70,8 @@ add_action( 'init', function() {
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<Products>' . "\n";
 
+    $pricing_engine = new \ZenCode\CommerceFeed\Pricing\PricingEngine();
+
     foreach ( $products as $id ) {
         $product = wc_get_product( $id );
         if ( ! $product ) continue;
@@ -127,16 +129,11 @@ add_action( 'init', function() {
         $size  = $product->get_attribute( 'pa_size' );
 
         // Price logic: regular / sale / CSV override
-        $regular_price = (float) $product->get_regular_price();
-        $sale_price    = (float) $product->get_sale_price();
-
-        $final_price = $regular_price;
-        if ( isset( $csv_special_prices[ $sku ] ) && $csv_special_prices[ $sku ] > 0 ) {
-            $final_price = $csv_special_prices[ $sku ];
-        } elseif ( $sale_price > 0 ) {
-            $final_price = $sale_price * 1.12;  // example multiplier
-            $final_price = round( $final_price, 2 );
-        }
+        $final_price = $pricing_engine->calculate(
+            (float) $product->get_regular_price(),
+            (float) $product->get_sale_price(),
+            $csv_special_prices[$sku] ?? null
+        );
 
         // Optional: extra discount for specific category/brand (example)
         // if ( has_term( 'example-category', 'product_cat', $id ) && $brand === 'EXAMPLE_BRAND' ) {
@@ -177,8 +174,8 @@ add_action( 'init', function() {
 add_action( 'admin_menu', function() {
     add_submenu_page(
         'woocommerce',
-        'XML Cijene',
-        'XML Cijene',
+        'XML Prices',
+        'XML Prices',
         'manage_woocommerce',
         'xml-price-preview',
         'woo_xml_price_preview_page'
@@ -186,8 +183,8 @@ add_action( 'admin_menu', function() {
 } );
 
 function woo_xml_price_preview_page() {
-    echo '<div class="wrap"><h1>Pregled XML cijena</h1>';
-    echo '<p>Prikazane su cijene koje se šalju u XML feed (<a href="?xml=customexport" target="_blank">pogledaj XML</a>).</p>';
+    echo '<div class="wrap"><h1>XML Price Preview</h1>';
+    echo '<p>Prices included in the XML feed (<a href="?xml=customexport" target="_blank">View XML Feed</a>).</p>';
 
     // Load special prices from CSV (if any) - same logic as in feed
     $csv_special_prices = [];
@@ -214,7 +211,9 @@ function woo_xml_price_preview_page() {
     ] );
 
     echo '<table class="widefat fixed striped">';
-    echo '<thead><tr><th>Naziv proizvoda</th><th>Šifra (SKU)</th><th>XML cijena (RSD)</th></tr></thead><tbody>';
+    echo '<thead><tr><th>Product Name</th><th>SKU</th><th>XML Price (RSD)</th></tr></thead><tbody>';
+
+    $pricing_engine = new \ZenCode\CommerceFeed\Pricing\PricingEngine();
 
     foreach ( $products as $id ) {
         $product = wc_get_product( $id );
@@ -228,15 +227,11 @@ function woo_xml_price_preview_page() {
 
         $title = get_post_field( 'post_title', $id );
 
-        $regular_price = (float) $product->get_regular_price();
-        $sale_price    = (float) $product->get_sale_price();
-
-        $final_price = $regular_price;
-        if ( isset( $csv_special_prices[ $sku ] ) && $csv_special_prices[ $sku ] > 0 ) {
-            $final_price = $csv_special_prices[ $sku ];
-        } elseif ( $sale_price > 0 ) {
-            $final_price = round( $sale_price * 1.12, 2 );
-        }
+        $final_price = $pricing_engine->calculate(
+            (float) $product->get_regular_price(),
+            (float) $product->get_sale_price(),
+            $csv_special_prices[$sku] ?? null
+        );
 
         // Optional discount (example)
         // if ( has_term( 'example-category', 'product_cat', $id ) && $brand === 'EXAMPLE_BRAND' ) {
