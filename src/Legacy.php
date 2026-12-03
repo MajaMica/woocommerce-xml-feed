@@ -51,74 +51,41 @@ add_action( 'init', function() {
         'fields'         => 'ids',
     ] );
 
-    // Start XML
-    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-    echo '<Products>' . "\n";
-
     $snapshot_factory = new \ZenCode\CommerceFeed\Infrastructure\WooCommerce\ProductSnapshotFactory();
     $mapper = (new \ZenCode\CommerceFeed\Infrastructure\WooCommerce\ProductMapperFactory())->create();
+    $writer = new \ZenCode\CommerceFeed\Xml\XmlFeedWriter();
 
-    foreach ($products as $id) {
-        $product = wc_get_product($id);
+    $mapped_products = static function () use (
+        $products,
+        $snapshot_factory,
+        $mapper,
+        $csv_special_prices
+    ): iterable {
+        foreach ($products as $id) {
+            $product = wc_get_product($id);
 
-        if (!$product) {
-            continue;
+            if (!$product) {
+                continue;
+            }
+
+            $sku = $product->get_sku();
+
+            if (!$sku) {
+                continue;
+            }
+
+            $data = $mapper->map(
+                $snapshot_factory->create($product),
+                $csv_special_prices[$sku] ?? null
+            );
+
+            if ($data !== null) {
+                yield $data;
+            }
         }
+    };
 
-        $sku = $product->get_sku();
-
-        if (!$sku) {
-            continue;
-        }
-
-        $snapshot = $snapshot_factory->create($product);
-
-        $data = $mapper->map(
-            $snapshot,
-            $csv_special_prices[$sku] ?? null
-        );
-
-        if ($data === null) {
-            continue;
-        }
-
-        $fields = [
-            'EAN' => $data->ean,
-            'SKU' => $data->sku,
-            'Name' => $data->name,
-            'Description' => $data->description,
-            'Images' => implode('|', $data->images),
-            'Brand' => $data->brand,
-            'BackendCategory' => $data->categoryPath,
-            'NabavnaCena' => $data->purchasePrice,
-            'ProdajnaCena' => $data->salePrice,
-            'TaxClass' => $data->taxClass,
-            'Width' => woo_xml_clean_raw($data->width),
-            'Length' => woo_xml_clean_raw($data->length),
-            'Height' => woo_xml_clean_raw($data->height),
-            'Weight' => woo_xml_clean_raw($data->weight),
-            'Color' => $data->color,
-            'Size' => $data->size,
-            'GroupID' => $data->groupId,
-            'Lager' => $data->stock,
-        ];
-
-        echo '<Product>' . "\n";
-
-        foreach ($fields as $tag => $value) {
-            $flags = $tag === 'Images'
-                ? ENT_XML1 | ENT_QUOTES
-                : ENT_XML1 | ENT_COMPAT;
-
-            echo '  <' . $tag . '>'
-                . htmlspecialchars((string) $value, $flags, 'UTF-8')
-                . '</' . $tag . '>' . "\n";
-        }
-
-        echo '</Product>' . "\n";
-    }
-
-    echo '</Products>';
+    echo $writer->toString($mapped_products());
     exit;
 } );
 
