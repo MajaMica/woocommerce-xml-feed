@@ -59,6 +59,14 @@ add_action( 'init', function() {
         \ZenCode\CommerceFeed\Pricing\PricingPolicy::legacy()
     );
 
+    $image_resolver = new \ZenCode\CommerceFeed\Product\ImageResolver(
+        static function (int $attachment_id): string|false {
+            $image = wp_get_attachment_image_src($attachment_id, 'full');
+
+            return $image ? $image[0] : false;
+        }
+    );
+
     foreach ( $products as $id ) {
         $product = wc_get_product( $id );
         if ( ! $product ) continue;
@@ -80,20 +88,12 @@ add_action( 'init', function() {
         $cats = wp_get_post_terms( $id, 'product_cat', [ 'fields' => 'names' ] );
         $category_path = ! is_wp_error( $cats ) && ! empty( $cats ) ? implode( ' > ', $cats ) : '';
 
-        // Images (featured + gallery)
-        $image_urls = [];
-        $thumb_id = $product->get_image_id();
-        if ( $thumb_id ) {
-            $thumb = wp_get_attachment_image_src( $thumb_id, 'full' );
-            if ( $thumb && ! empty( $thumb[0] ) ) $image_urls[] = $thumb[0];
-        }
-        $gallery_ids = $product->get_gallery_image_ids();
-        foreach ( $gallery_ids as $gid ) {
-            $img = wp_get_attachment_image_src( $gid, 'full' );
-            if ( $img && ! empty( $img[0] ) ) $image_urls[] = $img[0];
-        }
-        $image_urls = array_unique( $image_urls );
-        $images_str = implode( '|', $image_urls );
+        $image_urls = $image_resolver->resolve(
+            (int) $product->get_image_id(),
+            $product->get_gallery_image_ids()
+        );
+
+        $images_str = implode('|', $image_urls);
 
         // Dimensions (use product dimensions or fallback to short description)
         $width  = $product->get_width();
@@ -136,7 +136,7 @@ add_action( 'init', function() {
         echo '  <SKU>' . woo_xml_escape( $sku ) . '</SKU>' . "\n";
         echo '  <Name>' . woo_xml_escape( $title ) . '</Name>' . "\n";
         echo '  <Description>' . woo_xml_escape( $description ) . '</Description>' . "\n";
-        echo '  <Images>' . $images_str . '</Images>' . "\n";
+        echo '  <Images>' . htmlspecialchars($images_str, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</Images>' . "\n";
         echo '  <Brand>' . woo_xml_escape( $brand ) . '</Brand>' . "\n";
         echo '  <BackendCategory>' . woo_xml_escape( $category_path ) . '</BackendCategory>' . "\n";
         echo '  <NabavnaCena></NabavnaCena>' . "\n";
