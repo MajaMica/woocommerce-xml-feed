@@ -48,9 +48,13 @@ add_action( 'init', function() {
         if ( ( $handle = fopen( $csv_path, 'r' ) ) !== false ) {
             fgetcsv( $handle, 1000, ',' ); // skip header
             while ( ( $row = fgetcsv( $handle, 1000, ',' ) ) !== false ) {
-                $sku = trim( $row[0] );
-                $price = (float) $row[1];
-                if ( $sku && $price > 0 ) {
+                $sku = trim( $row[0] ?? '' );
+                $price = trim( $row[1] ?? '' );
+                if (
+                    $sku &&
+                    preg_match('/^\d+(?:\.\d+)?$/D', $price) &&
+                    \Brick\Math\BigDecimal::of($price)->isGreaterThan('0')
+                ) {
                     $csv_special_prices[ $sku ] = $price;
                 }
             }
@@ -132,8 +136,8 @@ add_action( 'init', function() {
 
         // Price logic: regular / sale / CSV override
         $final_price = $pricing_engine->calculate(
-            (float) $product->get_regular_price(),
-            (float) $product->get_sale_price(),
+            (string) $product->get_regular_price(),
+            (string) $product->get_sale_price(),
             $csv_special_prices[$sku] ?? null
         );
 
@@ -185,6 +189,8 @@ add_action( 'admin_menu', function() {
 } );
 
 function woo_xml_price_preview_page() {
+    $decimal_formatter = new \ZenCode\CommerceFeed\Pricing\DecimalFormatter();
+
     echo '<div class="wrap"><h1>XML Price Preview</h1>';
     echo '<p>Prices included in the XML feed (<a href="?xml=customexport" target="_blank">View XML Feed</a>).</p>';
 
@@ -195,9 +201,13 @@ function woo_xml_price_preview_page() {
         if ( ( $handle = fopen( $csv_path, 'r' ) ) !== false ) {
             fgetcsv( $handle, 1000, ',' );
             while ( ( $row = fgetcsv( $handle, 1000, ',' ) ) !== false ) {
-                $sku = trim( $row[0] );
-                $price = (float) $row[1];
-                if ( $sku && $price > 0 ) {
+                $sku = trim( $row[0] ?? '' );
+                $price = trim( $row[1] ?? '' );
+                if (
+                    $sku &&
+                    preg_match('/^\d+(?:\.\d+)?$/D', $price) &&
+                    \Brick\Math\BigDecimal::of($price)->isGreaterThan('0')
+                ) {
                     $csv_special_prices[ $sku ] = $price;
                 }
             }
@@ -232,8 +242,8 @@ function woo_xml_price_preview_page() {
         $title = get_post_field( 'post_title', $id );
 
         $final_price = $pricing_engine->calculate(
-            (float) $product->get_regular_price(),
-            (float) $product->get_sale_price(),
+            (string) $product->get_regular_price(),
+            (string) $product->get_sale_price(),
             $csv_special_prices[$sku] ?? null
         );
 
@@ -245,7 +255,7 @@ function woo_xml_price_preview_page() {
         echo '<tr>';
         echo '<td>' . esc_html( $title ) . '</td>';
         echo '<td>' . esc_html( $sku ) . '</td>';
-        echo '<td><strong>' . number_format( $final_price, 2, ',', '.' ) . ' RSD</strong></td>';
+        echo '<td><strong>' . esc_html( $decimal_formatter->format($final_price) ) . ' RSD</strong></td>';
         echo '</tr>';
     }
 

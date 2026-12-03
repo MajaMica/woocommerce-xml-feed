@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace ZenCode\CommerceFeed\Pricing;
 
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+
 final class PricingEngine
 {
     public function __construct(
@@ -12,21 +15,39 @@ final class PricingEngine
     }
 
     public function calculate(
-        float $regularPrice,
-        float $salePrice,
-        ?float $overridePrice = null
-    ): float {
-        if ($overridePrice !== null && $overridePrice > 0) {
-            return $overridePrice;
+        string $regularPrice,
+        string $salePrice,
+        ?string $overridePrice = null
+    ): string {
+        if ($overridePrice !== null && $overridePrice !== '') {
+            $override = BigDecimal::of($overridePrice);
+
+            if ($override->isGreaterThan('0')) {
+                return $this->normalize($override);
+            }
         }
 
-        if ($salePrice > 0) {
-            return round(
-                $salePrice * $this->policy->saleMultiplier,
-                2
+        $sale = BigDecimal::of($salePrice === '' ? '0' : $salePrice);
+
+        if ($sale->isGreaterThan('0')) {
+            return $this->normalize(
+                $sale
+                    ->multipliedBy($this->policy->saleMultiplier)
+                    ->toScale(2, RoundingMode::HalfUp)
             );
         }
 
-        return $regularPrice;
+        return $this->normalize(
+            BigDecimal::of($regularPrice === '' ? '0' : $regularPrice)
+        );
+    }
+
+    private function normalize(BigDecimal $amount): string
+    {
+        $value = (string) $amount;
+
+        return str_contains($value, '.')
+            ? rtrim(rtrim($value, '0'), '.')
+            : $value;
     }
 }

@@ -15,31 +15,31 @@ final class PricingPolicyTest extends TestCase
     public function testDefaultPolicy(): void
     {
         self::assertSame(
-            1.0,
-            (new PricingPolicy())->saleMultiplier
+            '1.00',
+            (string) (new PricingPolicy())->saleMultiplier
         );
     }
 
     public function testLegacyPolicy(): void
     {
         self::assertSame(
-            1.12,
-            PricingPolicy::legacy()->saleMultiplier
+            '1.12',
+            (string) PricingPolicy::legacy()->saleMultiplier
         );
     }
 
     public function testDefaultEngine(): void
     {
         self::assertSame(
-            800.0,
-            (new PricingEngine())->calculate(1000.0, 800.0)
+            '800',
+            (new PricingEngine())->calculate('1000', '800')
         );
     }
 
     #[DataProvider('validPolicies')]
     public function testConfigurableMultiplier(
-        float $multiplier,
-        float $expected
+        string $multiplier,
+        string $expected
     ): void {
         $engine = new PricingEngine(
             new PricingPolicy($multiplier)
@@ -47,24 +47,24 @@ final class PricingPolicyTest extends TestCase
 
         self::assertSame(
             $expected,
-            $engine->calculate(1000.0, 800.0)
+            $engine->calculate('1000', '800')
         );
     }
 
     public static function validPolicies(): array
     {
         return [
-            'standard' => [1.0, 800.0],
-            'legacy' => [1.12, 896.0],
-            'custom increase' => [1.05, 840.0],
-            'custom discount' => [0.95, 760.0],
-            'half price' => [0.5, 400.0],
-            'double price' => [2.0, 1600.0],
+            'standard' => ['1', '800'],
+            'legacy' => ['1.12', '896'],
+            'custom increase' => ['1.05', '840'],
+            'custom discount' => ['0.95', '760'],
+            'half price' => ['0.5', '400'],
+            'double price' => ['2', '1600'],
         ];
     }
 
     #[DataProvider('invalidPolicies')]
-    public function testInvalidMultiplier(float $multiplier): void
+    public function testInvalidMultiplier(string $multiplier): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -74,31 +74,31 @@ final class PricingPolicyTest extends TestCase
     public static function invalidPolicies(): array
     {
         return [
-            'zero' => [0.0],
-            'negative' => [-1.0],
-            'positive infinity' => [INF],
-            'negative infinity' => [-INF],
-            'not a number' => [NAN],
+            'zero' => ['0'],
+            'negative' => ['-1'],
+            'positive infinity' => ['INF'],
+            'negative infinity' => ['-INF'],
+            'not a number' => ['NAN'],
         ];
     }
 
     public function testOverrideIgnoresMultiplier(): void
     {
-        $engine = new PricingEngine(new PricingPolicy(2.0));
+        $engine = new PricingEngine(new PricingPolicy('2'));
 
         self::assertSame(
-            750.0,
-            $engine->calculate(1000.0, 800.0, 750.0)
+            '750',
+            $engine->calculate('1000', '800', '750')
         );
     }
 
     public function testRegularPriceIgnoresMultiplier(): void
     {
-        $engine = new PricingEngine(new PricingPolicy(2.0));
+        $engine = new PricingEngine(new PricingPolicy('2'));
 
         self::assertSame(
-            1000.0,
-            $engine->calculate(1000.0, 0.0)
+            '1000',
+            $engine->calculate('1000', '0')
         );
     }
 
@@ -107,7 +107,7 @@ final class PricingPolicyTest extends TestCase
         $standard = new PricingEngine(new PricingPolicy());
         $legacy = new PricingEngine(PricingPolicy::legacy());
 
-        self::assertSame(800.0, $standard->calculate(1000.0, 800.0));
-        self::assertSame(896.0, $legacy->calculate(1000.0, 800.0));
+        self::assertSame('800', $standard->calculate('1000', '800'));
+        self::assertSame('896', $legacy->calculate('1000', '800'));
     }
 }
