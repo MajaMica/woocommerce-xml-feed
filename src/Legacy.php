@@ -67,6 +67,18 @@ add_action( 'init', function() {
         }
     );
 
+    $attribute_resolver = new \ZenCode\CommerceFeed\Product\AttributeResolver(
+        static function (int $product_id, string $taxonomy): array {
+            $terms = wp_get_post_terms(
+                $product_id,
+                $taxonomy,
+                ['fields' => 'names']
+            );
+
+            return is_wp_error($terms) ? [] : $terms;
+        }
+    );
+
     foreach ( $products as $id ) {
         $product = wc_get_product( $id );
         if ( ! $product ) continue;
@@ -80,9 +92,12 @@ add_action( 'init', function() {
         $title       = get_post_field( 'post_title', $id );
         $description = $product->get_description();
 
-        // Brand (example: attribute pa_brand)
-        $brand_terms = wp_get_post_terms( $id, 'pa_brand', [ 'fields' => 'names' ] );
-        $brand       = ! is_wp_error( $brand_terms ) && ! empty( $brand_terms ) ? $brand_terms[0] : '';
+        $attributes = $attribute_resolver->resolve(
+            (int) $id,
+            static fn (string $name): string => $product->get_attribute($name)
+        );
+
+        $brand = $attributes['brand'];
 
         // Categories as "A > B > C"
         $cats = wp_get_post_terms( $id, 'product_cat', [ 'fields' => 'names' ] );
@@ -111,9 +126,8 @@ add_action( 'init', function() {
 
         $weight = $product->get_weight();
 
-        // Color and size attributes (example)
-        $color = $product->get_attribute( 'pa_color' );
-        $size  = $product->get_attribute( 'pa_size' );
+        $color = $attributes['color'];
+        $size = $attributes['size'];
 
         // Price logic: regular / sale / CSV override
         $final_price = $pricing_engine->calculate(
