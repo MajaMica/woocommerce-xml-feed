@@ -1,0 +1,18 @@
+{
+    "name": "zencode/woocommerce-xml-feed",
+    "description": "XML product feeds for WooCommerce partner integrations",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.2",
+        "ext-xmlwriter": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "ZenCode\\CommerceFeed\\": "src/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
