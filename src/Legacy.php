@@ -79,6 +79,23 @@ add_action( 'init', function() {
         }
     );
 
+    $category_mapper = static fn (\WP_Term $term): array => [
+        'id' => (int) $term->term_id,
+        'name' => $term->name,
+        'parent' => (int) $term->parent,
+    ];
+
+    $category_resolver = new \ZenCode\CommerceFeed\Product\CategoryResolver(
+        static function (int $term_id) use ($category_mapper): ?array {
+            $term = get_term($term_id, 'product_cat');
+
+            return $term instanceof \WP_Term
+                ? $category_mapper($term)
+                : null;
+        },
+        \ZenCode\CommerceFeed\Product\CategoryMode::Legacy
+    );
+
     foreach ( $products as $id ) {
         $product = wc_get_product( $id );
         if ( ! $product ) continue;
@@ -99,9 +116,17 @@ add_action( 'init', function() {
 
         $brand = $attributes['brand'];
 
-        // Categories as "A > B > C"
-        $cats = wp_get_post_terms( $id, 'product_cat', [ 'fields' => 'names' ] );
-        $category_path = ! is_wp_error( $cats ) && ! empty( $cats ) ? implode( ' > ', $cats ) : '';
+        $category_terms = wp_get_post_terms(
+            $id,
+            'product_cat',
+            ['orderby' => 'name', 'order' => 'ASC']
+        );
+
+        $category_path = $category_resolver->resolve(
+            is_wp_error($category_terms)
+                ? []
+                : array_map($category_mapper, $category_terms)
+        );
 
         $image_urls = $image_resolver->resolve(
             (int) $product->get_image_id(),
