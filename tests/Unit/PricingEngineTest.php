@@ -7,6 +7,7 @@ namespace ZenCode\CommerceFeed\Tests\Unit;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ZenCode\CommerceFeed\Pricing\PricingEngine;
+use ZenCode\CommerceFeed\Pricing\PricingPolicy;
 
 final class PricingEngineTest extends TestCase
 {
@@ -19,7 +20,7 @@ final class PricingEngineTest extends TestCase
     ): void {
         self::assertSame(
             $expected,
-            (new PricingEngine())->calculate(
+            (new PricingEngine(PricingPolicy::legacy()))->calculate(
                 $regularPrice,
                 $salePrice,
                 $overridePrice

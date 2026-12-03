@@ -6,7 +6,10 @@ namespace ZenCode\CommerceFeed\Pricing;
 
 final class PricingEngine
 {
-    private const SALE_MULTIPLIER = 1.12;
+    public function __construct(
+        private readonly PricingPolicy $policy = new PricingPolicy()
+    ) {
+    }
 
     public function calculate(
         float $regularPrice,
@@ -18,7 +21,10 @@ final class PricingEngine
         }
 
         if ($salePrice > 0) {
-            return round($salePrice * self::SALE_MULTIPLIER, 2);
+            return round(
+                $salePrice * $this->policy->saleMultiplier,
+                2
+            );
         }
 
         return $regularPrice;

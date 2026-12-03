@@ -70,7 +70,9 @@ add_action( 'init', function() {
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<Products>' . "\n";
 
-    $pricing_engine = new \ZenCode\CommerceFeed\Pricing\PricingEngine();
+    $pricing_engine = new \ZenCode\CommerceFeed\Pricing\PricingEngine(
+        \ZenCode\CommerceFeed\Pricing\PricingPolicy::legacy()
+    );
 
     foreach ( $products as $id ) {
         $product = wc_get_product( $id );
@@ -213,7 +215,9 @@ function woo_xml_price_preview_page() {
     echo '<table class="widefat fixed striped">';
     echo '<thead><tr><th>Product Name</th><th>SKU</th><th>XML Price (RSD)</th></tr></thead><tbody>';
 
-    $pricing_engine = new \ZenCode\CommerceFeed\Pricing\PricingEngine();
+    $pricing_engine = new \ZenCode\CommerceFeed\Pricing\PricingEngine(
+        \ZenCode\CommerceFeed\Pricing\PricingPolicy::legacy()
+    );
 
     foreach ( $products as $id ) {
         $product = wc_get_product( $id );
