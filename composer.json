@@ -5,7 +5,8 @@
     "license": "GPL-2.0-or-later",
     "require": {
         "php": ">=8.2",
-        "ext-xmlwriter": "*"
+        "ext-xmlwriter": "*",
+        "brick/math": "^1.0"
     },
     "autoload": {
         "psr-4": {
