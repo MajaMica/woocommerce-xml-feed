@@ -10,14 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Clean raw text for XML: remove HTML tags, decode entities, trim whitespace.
  */
 function woo_xml_clean_raw( $string ) {
-    if ( $string === null ) return '';
-
-    $string = wp_strip_all_tags( $string );
-    $string = html_entity_decode( $string, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-    $string = str_replace( "\xc2\xa0", ' ', $string );
-    $string = str_replace( '&nbsp;', ' ', $string );
-    $string = preg_replace( '/\s+/', ' ', $string );
-    return trim( $string );
+    return (new \ZenCode\CommerceFeed\Support\TextNormalizer())->normalize($string);
 }
 
 /**
