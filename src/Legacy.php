@@ -96,6 +96,8 @@ add_action( 'init', function() {
         \ZenCode\CommerceFeed\Product\CategoryMode::Legacy
     );
 
+    $dimension_resolver = new \ZenCode\CommerceFeed\Product\DimensionResolver();
+
     foreach ( $products as $id ) {
         $product = wc_get_product( $id );
         if ( ! $product ) continue;
@@ -135,21 +137,18 @@ add_action( 'init', function() {
 
         $images_str = implode('|', $image_urls);
 
-        // Dimensions (use product dimensions or fallback to short description)
-        $width  = $product->get_width();
-        $length = $product->get_length();
-        $height = $product->get_height();
-        if ( empty( $width ) && empty( $length ) && empty( $height ) ) {
-            $short_desc = get_post_field( 'post_excerpt', $id );
-            $dims = woo_parse_dimensions_from_short_desc( $short_desc );
-            if ( $dims ) {
-                $width  = $dims['width'];
-                $length = $dims['length'];
-                $height = $dims['height'];
-            }
-        }
+        $dimensions = $dimension_resolver->resolve(
+            (string) $product->get_width(),
+            (string) $product->get_length(),
+            (string) $product->get_height(),
+            (string) $product->get_weight(),
+            (string) $product->get_short_description()
+        );
 
-        $weight = $product->get_weight();
+        $width = $dimensions['width'];
+        $length = $dimensions['length'];
+        $height = $dimensions['height'];
+        $weight = $dimensions['weight'];
 
         $color = $attributes['color'];
         $size = $attributes['size'];
