@@ -41,26 +41,7 @@ add_action( 'init', function() {
 
     header( 'Content-Type: application/xml; charset=UTF-8' );
 
-    // Optional: load external CSV with special prices (example - path should be replaced)
-    $csv_special_prices = [];
-    $csv_path = ''; // ← replace with your own CSV path or remove this feature
-    if ( $csv_path && file_exists( $csv_path ) ) {
-        if ( ( $handle = fopen( $csv_path, 'r' ) ) !== false ) {
-            fgetcsv( $handle, 1000, ',' ); // skip header
-            while ( ( $row = fgetcsv( $handle, 1000, ',' ) ) !== false ) {
-                $sku = trim( $row[0] ?? '' );
-                $price = trim( $row[1] ?? '' );
-                if (
-                    $sku &&
-                    preg_match('/^\d+(?:\.\d+)?$/D', $price) &&
-                    \Brick\Math\BigDecimal::of($price)->isGreaterThan('0')
-                ) {
-                    $csv_special_prices[ $sku ] = $price;
-                }
-            }
-            fclose( $handle );
-        }
-    }
+    $csv_special_prices = (new \ZenCode\CommerceFeed\Pricing\CsvPriceProvider())->load('');
 
     // Get all published product IDs
     $products = get_posts( [
@@ -194,26 +175,7 @@ function woo_xml_price_preview_page() {
     echo '<div class="wrap"><h1>XML Price Preview</h1>';
     echo '<p>Prices included in the XML feed (<a href="?xml=customexport" target="_blank">View XML Feed</a>).</p>';
 
-    // Load special prices from CSV (if any) - same logic as in feed
-    $csv_special_prices = [];
-    $csv_path = ''; // same as above
-    if ( $csv_path && file_exists( $csv_path ) ) {
-        if ( ( $handle = fopen( $csv_path, 'r' ) ) !== false ) {
-            fgetcsv( $handle, 1000, ',' );
-            while ( ( $row = fgetcsv( $handle, 1000, ',' ) ) !== false ) {
-                $sku = trim( $row[0] ?? '' );
-                $price = trim( $row[1] ?? '' );
-                if (
-                    $sku &&
-                    preg_match('/^\d+(?:\.\d+)?$/D', $price) &&
-                    \Brick\Math\BigDecimal::of($price)->isGreaterThan('0')
-                ) {
-                    $csv_special_prices[ $sku ] = $price;
-                }
-            }
-            fclose( $handle );
-        }
-    }
+    $csv_special_prices = (new \ZenCode\CommerceFeed\Pricing\CsvPriceProvider())->load('');
 
     $products = get_posts( [
         'post_type'      => 'product',
