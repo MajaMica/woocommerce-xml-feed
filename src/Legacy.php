@@ -98,6 +98,10 @@ add_action( 'init', function() {
 
     $dimension_resolver = new \ZenCode\CommerceFeed\Product\DimensionResolver();
 
+    $stock_resolver = new \ZenCode\CommerceFeed\Product\StockResolver(
+        \ZenCode\CommerceFeed\Product\StockPolicy::legacy()
+    );
+
     foreach ( $products as $id ) {
         $product = wc_get_product( $id );
         if ( ! $product ) continue;
@@ -166,7 +170,12 @@ add_action( 'init', function() {
         // }
 
         $group_id = $id;
-        $stock    = 100; // example stock
+        $stock = $stock_resolver->resolve(
+            $product->managing_stock(),
+            $product->get_stock_quantity(),
+            $product->get_stock_status(),
+            $product->backorders_allowed()
+        );
 
         // Output product node
         echo '<Product>' . "\n";
