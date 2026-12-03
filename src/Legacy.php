@@ -85,11 +85,11 @@ add_action( 'init', function() {
 
         // Brand (example: attribute pa_brand)
         $brand_terms = wp_get_post_terms( $id, 'pa_brand', [ 'fields' => 'names' ] );
-        $brand       = $brand_terms ? $brand_terms[0] : '';
+        $brand       = ! is_wp_error( $brand_terms ) && ! empty( $brand_terms ) ? $brand_terms[0] : '';
 
         // Categories as "A > B > C"
         $cats = wp_get_post_terms( $id, 'product_cat', [ 'fields' => 'names' ] );
-        $category_path = $cats ? implode( ' > ', $cats ) : '';
+        $category_path = ! is_wp_error( $cats ) && ! empty( $cats ) ? implode( ' > ', $cats ) : '';
 
         // Images (featured + gallery)
         $image_urls = [];
