@@ -26,27 +26,7 @@ function woo_xml_escape( $string ) {
  * Supports: "Dim:45x35x60cm", "45 x 35 x 22", "Š:90 cm D:18 cm V:35 cm"
  */
 function woo_parse_dimensions_from_short_desc( $short ) {
-    $short = trim( $short );
-
-    // Format: Š:90 cm D:18 cm V:35 cm
-    if ( preg_match( '/Š\s*:?\s*(\d+)[^\d]+D\s*:?\s*(\d+)[^\d]+V\s*:?\s*(\d+)/iu', $short, $m ) ) {
-        return [
-            'width'  => (float) $m[1],
-            'length' => (float) $m[2],
-            'height' => (float) $m[3],
-        ];
-    }
-
-    // Format: 45x35x60, 45 x 35 x 60, Dim:45x35x60cm
-    if ( preg_match( '/(\d+)\s*[xX]\s*(\d+)\s*[xX]\s*(\d+)/u', $short, $m ) ) {
-        return [
-            'width'  => (float) $m[1],
-            'length' => (float) $m[2],
-            'height' => (float) $m[3],
-        ];
-    }
-
-    return false;
+    return (new \ZenCode\CommerceFeed\Product\DimensionParser())->parse($short);
 }
 
 // ========== 2. XML FEED ENDPOINT ==========
