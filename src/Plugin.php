@@ -10,6 +10,7 @@ use ZenCode\CommerceFeed\Feed\FeedManager;
 use ZenCode\CommerceFeed\Http\FeedEndpoint;
 use ZenCode\CommerceFeed\Scheduling\FeedScheduler;
 use ZenCode\CommerceFeed\Scheduling\ProductChangeListener;
+use ZenCode\CommerceFeed\Storage\FeedPath;
 
 final class Plugin
 {
@@ -23,17 +24,50 @@ final class Plugin
 
         self::$booted = true;
 
-        $path = defined('ZENCODE_COMMERCE_FEED_PATH')
-            ? (string) constant('ZENCODE_COMMERCE_FEED_PATH')
-            : '';
+        $path = '';
 
-        $configuration = apply_filters(
-            'zencode_commerce_feed_configuration',
-            FeedConfiguration::legacy()
-        );
+        try {
+            $configuredPath = defined('ZENCODE_COMMERCE_FEED_PATH')
+                ? constant('ZENCODE_COMMERCE_FEED_PATH')
+                : '';
 
-        if (!$configuration instanceof FeedConfiguration) {
-            error_log('Commerce Feed: invalid feed configuration.');
+            if (!is_string($configuredPath)) {
+                throw new \InvalidArgumentException(
+                    'Invalid feed storage path.'
+                );
+            }
+
+            $publicRoots = [
+                ABSPATH,
+                WP_CONTENT_DIR
+            ];
+
+            $documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
+
+            if (is_string($documentRoot) && $documentRoot !== '') {
+                $publicRoots[] = $documentRoot;
+            }
+
+            $path = (new FeedPath())->validate(
+                $configuredPath,
+                $publicRoots
+            );
+
+            $configuration = apply_filters(
+                'zencode_commerce_feed_configuration',
+                FeedConfiguration::legacy()
+            );
+
+            if (!$configuration instanceof FeedConfiguration) {
+                throw new \InvalidArgumentException(
+                    'Invalid feed configuration.'
+                );
+            }
+        } catch (\Throwable $exception) {
+            error_log('Commerce Feed: configuration validation failed.');
+
+            (new FeedEndpoint(''))->register();
+
             return;
         }
 

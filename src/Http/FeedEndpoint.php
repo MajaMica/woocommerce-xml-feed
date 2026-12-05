@@ -29,6 +29,18 @@ final class FeedEndpoint
             $this->respond(405, 'Method not allowed.', $method);
         }
 
+        clearstatcache(true, $this->path);
+
+        if (
+            $this->path === ''
+            || is_link($this->path)
+            || !is_file($this->path)
+            || !is_readable($this->path)
+        ) {
+            header('Retry-After: 300');
+            $this->respond(503, 'Feed temporarily unavailable.', $method);
+        }
+
         $handle = @fopen($this->path, 'rb');
 
         if ($handle === false) {

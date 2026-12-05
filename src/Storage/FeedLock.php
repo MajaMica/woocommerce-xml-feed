@@ -13,7 +13,17 @@ final class FeedLock
         string $path,
         Closure $operation
     ): mixed {
-        $handle = @fopen($path, 'c+b');
+        $file = new LocalFile();
+
+        $file->inspectIfExists($path);
+
+        $previousMask = umask(0077);
+
+        try {
+            $handle = @fopen($path, 'c+b');
+        } finally {
+            umask($previousMask);
+        }
 
         if ($handle === false) {
             throw new RuntimeException(
@@ -24,6 +34,8 @@ final class FeedLock
         $acquired = false;
 
         try {
+            $file->verify($handle, $path);
+
             $wouldBlock = 0;
 
             $acquired = flock(
@@ -43,6 +55,8 @@ final class FeedLock
                     'Unable to acquire feed lock.'
                 );
             }
+
+            $file->verify($handle, $path);
 
             return $operation();
         } finally {

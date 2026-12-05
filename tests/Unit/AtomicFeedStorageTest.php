@@ -258,13 +258,15 @@ final class AtomicFeedStorageTest extends TestCase
 
     public function testCleansTemporaryFileOnPublishFailure(): void
     {
-        mkdir($this->destination);
+        $destination = $this->destination;
 
         try {
             (new AtomicFeedStorage())->publish(
-                $this->destination,
-                static function (string $path): void {
+                $destination,
+                static function (string $path) use ($destination): void {
                     file_put_contents($path, 'new feed');
+
+                    mkdir($destination);
                 }
             );
 
@@ -276,9 +278,30 @@ final class AtomicFeedStorageTest extends TestCase
             );
         }
 
-        self::assertDirectoryExists($this->destination);
+        self::assertDirectoryExists($destination);
 
         $this->assertNoTemporaryFiles();
+    }
+
+    public function testRejectsInvalidDestinationBeforeGeneration(): void
+    {
+        mkdir($this->destination);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Invalid feed destination.');
+
+        try {
+            (new AtomicFeedStorage())->publish(
+                $this->destination,
+                static fn () => self::fail(
+                    'Generation must not execute.'
+                )
+            );
+        } finally {
+            self::assertDirectoryExists($this->destination);
+
+            $this->assertNoTemporaryFiles();
+        }
     }
 
     public function testCreatesTemporaryFileInDestinationDirectory(): void
