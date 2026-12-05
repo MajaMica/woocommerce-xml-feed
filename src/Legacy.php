@@ -43,36 +43,20 @@ add_action( 'init', function() {
 
     $csv_special_prices = (new \ZenCode\CommerceFeed\Pricing\CsvPriceProvider())->load('');
 
-    // Get all published product IDs
-    $products = get_posts( [
-        'post_type'      => 'product',
-        'posts_per_page' => -1,
-        'post_status'    => 'publish',
-        'fields'         => 'ids',
-    ] );
+    $repository = new \ZenCode\CommerceFeed\Infrastructure\WooCommerce\ProductRepository();
 
     $snapshot_factory = new \ZenCode\CommerceFeed\Infrastructure\WooCommerce\ProductSnapshotFactory();
     $mapper = (new \ZenCode\CommerceFeed\Infrastructure\WooCommerce\ProductMapperFactory())->create();
     $writer = new \ZenCode\CommerceFeed\Xml\XmlFeedWriter();
 
     $mapped_products = static function () use (
-        $products,
+        $repository,
         $snapshot_factory,
         $mapper,
         $csv_special_prices
     ): iterable {
-        foreach ($products as $id) {
-            $product = wc_get_product($id);
-
-            if (!$product) {
-                continue;
-            }
-
+        foreach ($repository->products() as $product) {
             $sku = $product->get_sku();
-
-            if (!$sku) {
-                continue;
-            }
 
             $data = $mapper->map(
                 $snapshot_factory->create($product),
@@ -109,12 +93,7 @@ function woo_xml_price_preview_page() {
 
     $csv_special_prices = (new \ZenCode\CommerceFeed\Pricing\CsvPriceProvider())->load('');
 
-    $products = get_posts( [
-        'post_type'      => 'product',
-        'posts_per_page' => -1,
-        'post_status'    => 'publish',
-        'fields'         => 'ids',
-    ] );
+    $repository = new \ZenCode\CommerceFeed\Infrastructure\WooCommerce\ProductRepository();
 
     echo '<table class="widefat fixed striped">';
     echo '<thead><tr><th>Product Name</th><th>SKU</th><th>XML Price (RSD)</th></tr></thead><tbody>';
@@ -123,15 +102,9 @@ function woo_xml_price_preview_page() {
         \ZenCode\CommerceFeed\Pricing\PricingPolicy::legacy()
     );
 
-    foreach ( $products as $id ) {
-        $product = wc_get_product( $id );
-        if ( ! $product ) continue;
-
-        // Apply same product filtering as in XML feed
-        // if ( ! my_custom_filter( $product ) ) continue;
-
+    foreach ($repository->products() as $product) {
+        $id = $product->get_id();
         $sku = $product->get_sku();
-        if ( ! $sku ) continue;
 
         $title = get_post_field( 'post_title', $id );
 
