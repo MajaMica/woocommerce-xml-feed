@@ -21,19 +21,23 @@ final class ProductSnapshotFactory
     {
         $id = $product->get_id();
 
+        $ean = get_post_meta(
+            $id,
+            $this->eanMetaKey,
+            true
+        );
+
         return new ProductSnapshot(
             id: $id,
             sku: $product->get_sku(),
             name: (string) get_post_field('post_title', $id),
             description: $product->get_description(),
             shortDescription: $product->get_short_description(),
-            ean: (string) get_post_meta(
-                $id,
-                $this->eanMetaKey,
-                true
-            ),
+            ean: is_string($ean) || is_int($ean)
+                ? (string) $ean
+                : '',
             featuredImageId: (int) $product->get_image_id(),
-            galleryImageIds: $product->get_gallery_image_ids(),
+            galleryImageIds: $this->galleryImageIds($product),
             attributes: [
                 $this->colorAttribute => $product->get_attribute(
                     $this->colorAttribute
@@ -57,6 +61,21 @@ final class ProductSnapshotFactory
         );
     }
 
+    /** @return list<int> */
+    private function galleryImageIds(WC_Product $product): array
+    {
+        $ids = [];
+
+        foreach ($product->get_gallery_image_ids() as $id) {
+            if (is_int($id) || (is_string($id) && ctype_digit($id))) {
+                $ids[] = (int) $id;
+            }
+        }
+
+        return $ids;
+    }
+
+    /** @return list<array{id: int, name: string, parent: int}> */
     private function categories(int $productId): array
     {
         $terms = wp_get_post_terms(
@@ -72,13 +91,13 @@ final class ProductSnapshotFactory
             return [];
         }
 
-        return array_map(
+        return array_values(array_map(
             static fn (WP_Term $term): array => [
                 'id' => (int) $term->term_id,
                 'name' => $term->name,
                 'parent' => (int) $term->parent,
             ],
             $terms
-        );
+        ));
     }
 }

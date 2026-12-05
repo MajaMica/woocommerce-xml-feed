@@ -60,6 +60,7 @@ final class ProductMapperFactory
                 $sizeAttribute
             ),
             categoryResolver: new CategoryResolver(
+                /** @return array{id: int, name: string, parent: int}|null */
                 static function (int $id): ?array {
                     $term = get_term($id, 'product_cat');
 

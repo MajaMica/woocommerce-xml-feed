@@ -16,6 +16,7 @@ final class AttributeResolver
     ) {
     }
 
+    /** @return array{brand: string, color: string, size: string} */
     public function resolve(
         int $productId,
         Closure $attributeReader
@@ -27,10 +28,19 @@ final class AttributeResolver
 
         return [
             'brand' => is_array($brands)
-                ? (string) ($brands[0] ?? '')
+                ? $this->normalizeValue($brands[0] ?? '')
                 : '',
-            'color' => (string) $attributeReader($this->colorAttribute),
-            'size' => (string) $attributeReader($this->sizeAttribute),
+            'color' => $this->normalizeValue(
+                $attributeReader($this->colorAttribute)
+            ),
+            'size' => $this->normalizeValue(
+                $attributeReader($this->sizeAttribute)
+            ),
         ];
+    }
+
+    private function normalizeValue(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
     }
 }

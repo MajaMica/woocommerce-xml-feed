@@ -131,13 +131,13 @@ final class FeedAdmin
         $this->renderRow(
             'Last publication',
             $modified !== false
-                ? wp_date('Y-m-d H:i:s', $modified)
+                ? (wp_date('Y-m-d H:i:s', $modified) ?: 'Unavailable')
                 : 'Not published'
         );
 
         $this->renderRow(
             'File size',
-            $available ? size_format($size, 2) : '—'
+            $available ? (size_format($size, 2) ?: '—') : '—'
         );
 
         $this->renderRow('Feed URL', $url);

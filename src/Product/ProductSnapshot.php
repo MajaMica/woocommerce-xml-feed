@@ -6,6 +6,11 @@ namespace ZenCode\CommerceFeed\Product;
 
 final readonly class ProductSnapshot
 {
+    /**
+     * @param list<int> $galleryImageIds
+     * @param array<string, string> $attributes
+     * @param list<array{id: int, name: string, parent: int}> $categories
+     */
     public function __construct(
         public int $id,
         public string $sku,

@@ -31,6 +31,7 @@ final class CsvPriceProvider
         }
     }
 
+    /** @return array<int|string, string> */
     public function load(string $path): array
     {
         if ($path === '') {

@@ -6,6 +6,7 @@ namespace ZenCode\CommerceFeed\Pricing;
 
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use InvalidArgumentException;
 
 final class DecimalFormatter
 {
@@ -15,6 +16,12 @@ final class DecimalFormatter
         string $decimalSeparator = ',',
         string $thousandsSeparator = '.'
     ): string {
+        if ($scale < 0) {
+            throw new InvalidArgumentException(
+                'Decimal scale must not be negative.'
+            );
+        }
+
         $value = (string) BigDecimal::of($amount)
             ->toScale($scale, RoundingMode::HalfUp);
 
@@ -26,10 +33,11 @@ final class DecimalFormatter
 
         $parts = explode('.', $value, 2);
 
-        $integer = strrev(
-            implode(
-                $thousandsSeparator,
-                str_split(strrev($parts[0]), 3)
+        $integer = implode(
+            $thousandsSeparator,
+            array_map(
+                'strrev',
+                array_reverse(str_split(strrev($parts[0]), 3))
             )
         );
 

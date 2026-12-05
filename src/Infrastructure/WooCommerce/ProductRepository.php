@@ -6,6 +6,7 @@ namespace ZenCode\CommerceFeed\Infrastructure\WooCommerce;
 
 use Generator;
 use InvalidArgumentException;
+use RuntimeException;
 use WC_Product;
 
 final class ProductRepository
@@ -20,6 +21,7 @@ final class ProductRepository
         }
     }
 
+    /** @return Generator<int, WC_Product> */
     public function products(): Generator
     {
         $page = 1;
@@ -34,6 +36,12 @@ final class ProductRepository
                 'return' => 'ids',
                 'paginate' => false,
             ]);
+
+            if (!is_array($ids)) {
+                throw new RuntimeException(
+                    'Unexpected WooCommerce product query result.'
+                );
+            }
 
             foreach ($ids as $id) {
                 $product = wc_get_product($id);

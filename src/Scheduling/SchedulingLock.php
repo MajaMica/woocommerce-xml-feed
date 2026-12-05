@@ -13,6 +13,12 @@ final class SchedulingLock
     {
         global $wpdb;
 
+        if (!$wpdb instanceof \wpdb) {
+            throw new RuntimeException(
+                'WordPress database connection is unavailable.'
+            );
+        }
+
         $name = hash(
             'sha256',
             DB_NAME . ':' . $wpdb->options . ':commerce-feed-scheduling'
@@ -26,7 +32,7 @@ final class SchedulingLock
             )
         );
 
-        if ((string) $acquired !== '1') {
+        if ($acquired !== '1') {
             throw new RuntimeException(
                 'Unable to acquire feed scheduling lock.'
             );

@@ -63,6 +63,16 @@ final class Plugin
                     'Invalid feed configuration.'
                 );
             }
+
+            $interval = self::readIntegerConstant(
+                'ZENCODE_COMMERCE_FEED_INTERVAL',
+                3600
+            );
+
+            $changeDelay = self::readIntegerConstant(
+                'ZENCODE_COMMERCE_FEED_CHANGE_DELAY',
+                60
+            );
         } catch (\Throwable $exception) {
             error_log('Commerce Feed: configuration validation failed.');
 
@@ -75,14 +85,6 @@ final class Plugin
             $configuration,
             $path
         );
-
-        $interval = defined('ZENCODE_COMMERCE_FEED_INTERVAL')
-            ? (int) constant('ZENCODE_COMMERCE_FEED_INTERVAL')
-            : 3600;
-
-        $changeDelay = defined('ZENCODE_COMMERCE_FEED_CHANGE_DELAY')
-            ? (int) constant('ZENCODE_COMMERCE_FEED_CHANGE_DELAY')
-            : 60;
 
         $scheduler = new FeedScheduler(
             $manager,
@@ -104,5 +106,32 @@ final class Plugin
             $scheduler,
             $path
         ))->register();
+    }
+
+    private static function readIntegerConstant(
+        string $name,
+        int $default
+    ): int {
+        if (!defined($name)) {
+            return $default;
+        }
+
+        $value = constant($name);
+
+        if (is_int($value)) {
+            return $value;
+        }
+
+        if (is_string($value)) {
+            $integer = filter_var($value, FILTER_VALIDATE_INT);
+
+            if (is_int($integer)) {
+                return $integer;
+            }
+        }
+
+        throw new \InvalidArgumentException(
+            'Invalid scheduling configuration.'
+        );
     }
 }

@@ -11,6 +11,7 @@ final class DimensionResolver
     ) {
     }
 
+    /** @return array{width: string, length: string, height: string, weight: string} */
     public function resolve(
         string $width,
         string $length,

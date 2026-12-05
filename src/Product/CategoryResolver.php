@@ -8,12 +8,16 @@ use Closure;
 
 final class CategoryResolver
 {
+    /**
+     * @param Closure(int): (array{id: int, name: string, parent: int}|null) $termResolver
+     */
     public function __construct(
         private readonly Closure $termResolver,
         private readonly CategoryMode $mode = CategoryMode::Legacy
     ) {
     }
 
+    /** @param list<array{id: int, name: string, parent: int}> $terms */
     public function resolve(array $terms): string
     {
         if ($this->mode === CategoryMode::Legacy) {
@@ -46,13 +50,17 @@ final class CategoryResolver
         return implode(' | ', array_unique($result));
     }
 
+    /**
+     * @param array{id: int, name: string, parent: int} $term
+     * @return list<array{id: int, name: string, parent: int}>
+     */
     private function buildPath(array $term): array
     {
         $path = [];
         $visited = [];
 
         while (true) {
-            $id = (int) $term['id'];
+            $id = $term['id'];
 
             if ($id <= 0 || isset($visited[$id])) {
                 return [];
@@ -61,7 +69,7 @@ final class CategoryResolver
             $visited[$id] = true;
             $path[] = $term;
 
-            $parentId = (int) $term['parent'];
+            $parentId = $term['parent'];
 
             if ($parentId === 0) {
                 break;
@@ -79,6 +87,10 @@ final class CategoryResolver
         return array_reverse($path);
     }
 
+    /**
+     * @param list<array{id: int, name: string, parent: int}> $path
+     * @param list<list<array{id: int, name: string, parent: int}>> $paths
+     */
     private function isAncestorPath(
         array $path,
         array $paths

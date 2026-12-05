@@ -1,0 +1,12 @@
+<?php
+
+/**
+ * @param string $hook
+ * @param array<mixed>|null $args
+ * @param string $group
+ * @return bool
+ * @phpstan-impure
+ */
+function as_has_scheduled_action($hook, $args = null, $group = '')
+{
+}

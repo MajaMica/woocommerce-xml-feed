@@ -6,6 +6,7 @@ namespace ZenCode\CommerceFeed\Product;
 
 final readonly class ProductData
 {
+    /** @param list<string> $images */
     public function __construct(
         public int $id,
         public string $ean,

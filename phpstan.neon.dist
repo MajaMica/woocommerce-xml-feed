@@ -1,0 +1,27 @@
+includes:
+    - vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+    level: 10
+
+    paths:
+        - src
+        - woo-xml-feed.php
+
+    excludePaths:
+        analyse:
+            - src/Legacy.php
+
+    scanFiles:
+        - vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
+        - vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php
+
+    stubFiles:
+        - tools/phpstan/action-scheduler.stub
+
+    bootstrapFiles:
+        - tools/phpstan/constants.php
+
+    phpVersion: 80200
+
+    tmpDir: .phpstan-cache

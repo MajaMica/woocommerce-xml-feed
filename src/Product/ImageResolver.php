@@ -13,6 +13,10 @@ final class ImageResolver
     ) {
     }
 
+    /**
+     * @param list<int> $galleryIds
+     * @return list<string>
+     */
     public function resolve(
         int $featuredId,
         array $galleryIds

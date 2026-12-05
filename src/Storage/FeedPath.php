@@ -9,6 +9,7 @@ use RuntimeException;
 
 final class FeedPath
 {
+    /** @param array<array-key, mixed> $publicRoots */
     public function validate(
         string $path,
         array $publicRoots = []

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ZenCode\CommerceFeed\Support;
 
+use RuntimeException;
+
 final class TextNormalizer
 {
     public function normalize(?string $value): string
@@ -17,6 +19,12 @@ final class TextNormalizer
             '',
             $value
         );
+
+        if ($value === null) {
+            throw new RuntimeException(
+                'Unable to normalize HTML content.'
+            );
+        }
 
         $value = strip_tags($value);
 
@@ -33,6 +41,12 @@ final class TextNormalizer
         );
 
         $value = preg_replace('/\s+/', ' ', $value);
+
+        if ($value === null) {
+            throw new RuntimeException(
+                'Unable to normalize whitespace.'
+            );
+        }
 
         return trim($value);
     }

@@ -14,14 +14,27 @@ final class FeedRevision
     {
         global $wpdb;
 
-        $value = $wpdb->get_var(
-            $wpdb->prepare(
-                "SELECT option_value
-                 FROM {$wpdb->options}
-                 WHERE option_name = %s",
-                self::OPTION
-            )
+        if (!$wpdb instanceof \wpdb) {
+            throw new RuntimeException(
+                'WordPress database connection is unavailable.'
+            );
+        }
+
+        $query = $wpdb->prepare(
+            'SELECT option_value
+             FROM %i
+             WHERE option_name = %s',
+            $wpdb->options,
+            self::OPTION
         );
+
+        if ($query === null) {
+            throw new RuntimeException(
+                'Unable to prepare feed revision query.'
+            );
+        }
+
+        $value = $wpdb->get_var($query);
 
         if ($wpdb->last_error !== '') {
             throw new RuntimeException(
@@ -29,24 +42,53 @@ final class FeedRevision
             );
         }
 
-        return (int) $value;
+        if ($value === null) {
+            return 0;
+        }
+
+        $revision = filter_var(
+            $value,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 0]]
+        );
+
+        if (!is_int($revision)) {
+            throw new RuntimeException(
+                'Invalid feed revision.'
+            );
+        }
+
+        return $revision;
     }
 
     public function increment(): void
     {
         global $wpdb;
 
-        $result = $wpdb->query(
-            $wpdb->prepare(
-                "INSERT INTO {$wpdb->options}
-                    (option_name, option_value, autoload)
-                 VALUES (%s, '1', 'no')
-                 ON DUPLICATE KEY UPDATE
-                    option_value =
-                    CAST(option_value AS UNSIGNED) + 1",
-                self::OPTION
-            )
+        if (!$wpdb instanceof \wpdb) {
+            throw new RuntimeException(
+                'WordPress database connection is unavailable.'
+            );
+        }
+
+        $query = $wpdb->prepare(
+            "INSERT INTO %i
+                (option_name, option_value, autoload)
+             VALUES (%s, '1', 'no')
+             ON DUPLICATE KEY UPDATE
+                option_value =
+                CAST(option_value AS UNSIGNED) + 1",
+            $wpdb->options,
+            self::OPTION
         );
+
+        if ($query === null) {
+            throw new RuntimeException(
+                'Unable to prepare feed revision update.'
+            );
+        }
+
+        $result = $wpdb->query($query);
 
         if ($result === false) {
             throw new RuntimeException(

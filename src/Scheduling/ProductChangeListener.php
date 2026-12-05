@@ -52,6 +52,7 @@ final class ProductChangeListener
         ($this->onChange)();
     }
 
+    /** @param array<int, int> $termTaxonomyIds */
     public function termsChanged(
         int $objectId,
         mixed $terms,

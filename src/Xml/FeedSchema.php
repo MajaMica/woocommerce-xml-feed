@@ -31,6 +31,7 @@ final class FeedSchema
         'Lager' => 'stock',
     ];
 
+    /** @return list<string> */
     public static function fieldNames(): array
     {
         return array_keys(self::FIELDS);

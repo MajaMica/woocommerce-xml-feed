@@ -120,6 +120,7 @@ final class AtomicFeedStorage
         }
     }
 
+    /** @return array<int|string, int> */
     private function inspect(string $path): array
     {
         $stat = (new LocalFile())->inspect($path);

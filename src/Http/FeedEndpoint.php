@@ -24,6 +24,10 @@ final class FeedEndpoint
 
         $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
+        if (!is_string($method)) {
+            $method = '';
+        }
+
         if (!in_array($method, ['GET', 'HEAD'], true)) {
             header('Allow: GET, HEAD');
             $this->respond(405, 'Method not allowed.', $method);
@@ -68,8 +72,8 @@ final class FeedEndpoint
 
         if ($method === 'GET') {
             try {
-                if (fpassthru($handle) === false) {
-                    error_log('Commerce Feed: unable to stream published feed.');
+                if (fpassthru($handle) !== $stat['size']) {
+                    error_log('Commerce Feed: incomplete published feed stream.');
                 }
             } finally {
                 fclose($handle);

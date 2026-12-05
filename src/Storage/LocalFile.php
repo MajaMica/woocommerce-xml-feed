@@ -22,6 +22,7 @@ final class LocalFile
         }
     }
 
+    /** @return array<int|string, int> */
     public function inspect(string $path): array
     {
         $stat = $this->inspectIfExists($path);
@@ -35,6 +36,7 @@ final class LocalFile
         return $stat;
     }
 
+    /** @return array<int|string, int>|null */
     public function inspectIfExists(string $path): ?array
     {
         $this->validatePath($path);
@@ -59,10 +61,20 @@ final class LocalFile
         return $stat;
     }
 
+    /** @return array<int|string, int> */
     public function verify(
         mixed $handle,
         string $path
     ): array {
+        if (
+            !is_resource($handle)
+            || get_resource_type($handle) !== 'stream'
+        ) {
+            throw new RuntimeException(
+                'Invalid local file stream.'
+            );
+        }
+
         $current = $this->inspect($path);
         $opened = fstat($handle);
 

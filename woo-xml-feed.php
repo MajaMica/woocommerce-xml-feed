@@ -4,6 +4,7 @@
  * Description: XML product feeds for WooCommerce partner integrations.
  * Version: 2.0.0-dev
  * Author: Marija Dogandzic
+ * Requires at least: 6.2
  * Requires PHP: 8.2
  * Requires Plugins: woocommerce
  * License: GPL-2.0-or-later

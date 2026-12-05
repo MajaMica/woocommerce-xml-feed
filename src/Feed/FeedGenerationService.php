@@ -20,6 +20,7 @@ final class FeedGenerationService
     ) {
     }
 
+    /** @param iterable<\ZenCode\CommerceFeed\Product\ProductData> $products */
     public function generate(
         iterable $products,
         string $destination

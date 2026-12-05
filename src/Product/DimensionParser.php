@@ -8,6 +8,7 @@ final class DimensionParser
 {
     private const NUMBER = '[0-9]+(?:[.,][0-9]+)?';
 
+    /** @return array{width: float, length: float, height: float}|false */
     public function parse(string $description): array|false
     {
         $description = trim($description);

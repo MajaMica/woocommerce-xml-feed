@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ZenCode\CommerceFeed\Infrastructure\WooCommerce;
 
 use Generator;
+use ZenCode\CommerceFeed\Product\ProductData;
 use ZenCode\CommerceFeed\Configuration\FeedConfiguration;
 use ZenCode\CommerceFeed\Pricing\CsvPriceProvider;
 
@@ -15,6 +16,7 @@ final class WooCommerceProductSource
     ) {
     }
 
+    /** @return Generator<int, ProductData> */
     public function products(): Generator
     {
         $configuration = $this->configuration;

@@ -18,6 +18,7 @@ final class XmlFeedWriter
     ) {
     }
 
+    /** @param iterable<ProductData> $products */
     public function toString(iterable $products): string
     {
         $writer = new XMLWriter();
@@ -29,6 +30,7 @@ final class XmlFeedWriter
         return $writer->outputMemory();
     }
 
+    /** @param iterable<ProductData> $products */
     public function toFile(
         iterable $products,
         string $path
@@ -73,6 +75,7 @@ final class XmlFeedWriter
         }
     }
 
+    /** @param iterable<ProductData> $products */
     private function write(
         XMLWriter $writer,
         iterable $products,
@@ -101,6 +104,7 @@ final class XmlFeedWriter
         }
     }
 
+    /** @param resource $handle */
     private function writeChunk(
         mixed $handle,
         string $content
@@ -131,13 +135,13 @@ final class XmlFeedWriter
         $fields = [];
 
         foreach (FeedSchema::FIELDS as $element => $property) {
-            $value = $product->{$property};
-
             $fields[$element] = match ($property) {
-                'images' => implode('|', $value),
-                'width', 'length', 'height', 'weight' =>
-                    $this->normalizer->normalize($value),
-                default => $value,
+                'images' => implode('|', $product->images),
+                'width' => $this->normalizer->normalize($product->width),
+                'length' => $this->normalizer->normalize($product->length),
+                'height' => $this->normalizer->normalize($product->height),
+                'weight' => $this->normalizer->normalize($product->weight),
+                default => (string) $product->{$property},
             };
         }
 

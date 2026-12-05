@@ -10,6 +10,7 @@ use XMLReader;
 
 final class PublishedFeedReader
 {
+    /** @return list<array{Name: string, SKU: string, ProdajnaCena: string}> */
     public function preview(string $path, int $limit = 50): array
     {
         if ($limit < 1) {
