@@ -27,7 +27,15 @@ final class Plugin
             ? (string) constant('ZENCODE_COMMERCE_FEED_PATH')
             : '';
 
-        $configuration = FeedConfiguration::legacy();
+        $configuration = apply_filters(
+            'zencode_commerce_feed_configuration',
+            FeedConfiguration::legacy()
+        );
+
+        if (!$configuration instanceof FeedConfiguration) {
+            error_log('Commerce Feed: invalid feed configuration.');
+            return;
+        }
 
         $manager = new FeedManager(
             $configuration,
