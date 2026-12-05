@@ -37,3 +37,7 @@ require_once $autoload;
 add_action('plugins_loaded', static function (): void {
     \ZenCode\CommerceFeed\Plugin::boot();
 });
+
+register_deactivation_hook(__FILE__, static function (): void {
+    \ZenCode\CommerceFeed\Scheduling\FeedScheduler::unschedule();
+});

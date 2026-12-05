@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace ZenCode\CommerceFeed\Admin;
 
 use Throwable;
-use ZenCode\CommerceFeed\Feed\FeedManager;
+use ZenCode\CommerceFeed\Scheduling\FeedScheduler;
 use ZenCode\CommerceFeed\Xml\PublishedFeedReader;
 
 final class FeedAdmin
@@ -15,7 +15,7 @@ final class FeedAdmin
     private const CAPABILITY = 'manage_woocommerce';
 
     public function __construct(
-        private readonly FeedManager $manager,
+        private readonly FeedScheduler $scheduler,
         private readonly string $path,
         private readonly PublishedFeedReader $reader = new PublishedFeedReader()
     ) {
@@ -58,7 +58,13 @@ final class FeedAdmin
         check_admin_referer(self::ACTION);
 
         try {
-            $this->manager->generate();
+            if (trim($this->path) === '') {
+                throw new \RuntimeException(
+                    'Feed storage path is not configured.'
+                );
+            }
+
+            $this->scheduler->enqueue();
             $status = 'success';
         } catch (Throwable $exception) {
             error_log(
@@ -223,12 +229,12 @@ final class FeedAdmin
 
         if ($status === 'success') {
             echo '<div class="notice notice-success is-dismissible">';
-            echo '<p>Feed generated successfully.</p></div>';
+            echo '<p>Feed generation requested. Refresh this page to check the published document.</p></div>';
         }
 
         if ($status === 'error') {
             echo '<div class="notice notice-error is-dismissible">';
-            echo '<p>Feed generation failed. Check the server log.</p>';
+            echo '<p>Unable to schedule feed generation. Check the server log.</p>';
             echo '</div>';
         }
     }

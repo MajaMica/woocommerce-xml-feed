@@ -8,6 +8,7 @@ use ZenCode\CommerceFeed\Admin\FeedAdmin;
 use ZenCode\CommerceFeed\Configuration\FeedConfiguration;
 use ZenCode\CommerceFeed\Feed\FeedManager;
 use ZenCode\CommerceFeed\Http\FeedEndpoint;
+use ZenCode\CommerceFeed\Scheduling\FeedScheduler;
 
 final class Plugin
 {
@@ -32,10 +33,23 @@ final class Plugin
             $path
         );
 
+        $interval = defined('ZENCODE_COMMERCE_FEED_INTERVAL')
+            ? (int) constant('ZENCODE_COMMERCE_FEED_INTERVAL')
+            : 3600;
+
+        $scheduler = new FeedScheduler(
+            $manager,
+            max(60, $interval)
+        );
+
+        if (trim($path) !== '') {
+            $scheduler->register();
+        }
+
         (new FeedEndpoint($path))->register();
 
         (new FeedAdmin(
-            $manager,
+            $scheduler,
             $path
         ))->register();
     }
