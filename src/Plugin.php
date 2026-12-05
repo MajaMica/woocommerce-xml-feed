@@ -9,6 +9,7 @@ use ZenCode\CommerceFeed\Configuration\FeedConfiguration;
 use ZenCode\CommerceFeed\Feed\FeedManager;
 use ZenCode\CommerceFeed\Http\FeedEndpoint;
 use ZenCode\CommerceFeed\Scheduling\FeedScheduler;
+use ZenCode\CommerceFeed\Scheduling\ProductChangeListener;
 
 final class Plugin
 {
@@ -37,13 +38,22 @@ final class Plugin
             ? (int) constant('ZENCODE_COMMERCE_FEED_INTERVAL')
             : 3600;
 
+        $changeDelay = defined('ZENCODE_COMMERCE_FEED_CHANGE_DELAY')
+            ? (int) constant('ZENCODE_COMMERCE_FEED_CHANGE_DELAY')
+            : 60;
+
         $scheduler = new FeedScheduler(
             $manager,
-            max(60, $interval)
+            max(60, $interval),
+            changeDelay: max(1, $changeDelay)
         );
 
         if (trim($path) !== '') {
             $scheduler->register();
+
+            (new ProductChangeListener(
+                $scheduler->requestRefresh(...)
+            ))->register();
         }
 
         (new FeedEndpoint($path))->register();
