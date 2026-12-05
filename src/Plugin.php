@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace ZenCode\CommerceFeed;
 
+use ZenCode\CommerceFeed\Admin\FeedAdmin;
+use ZenCode\CommerceFeed\Configuration\FeedConfiguration;
+use ZenCode\CommerceFeed\Feed\FeedManager;
 use ZenCode\CommerceFeed\Http\FeedEndpoint;
 
 final class Plugin
@@ -18,12 +21,22 @@ final class Plugin
 
         self::$booted = true;
 
-        require_once __DIR__ . '/Legacy.php';
-
         $path = defined('ZENCODE_COMMERCE_FEED_PATH')
             ? (string) constant('ZENCODE_COMMERCE_FEED_PATH')
             : '';
 
+        $configuration = FeedConfiguration::legacy();
+
+        $manager = new FeedManager(
+            $configuration,
+            $path
+        );
+
         (new FeedEndpoint($path))->register();
+
+        (new FeedAdmin(
+            $manager,
+            $path
+        ))->register();
     }
 }
