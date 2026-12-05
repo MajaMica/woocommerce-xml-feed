@@ -29,50 +29,6 @@ function woo_parse_dimensions_from_short_desc( $short ) {
     return (new \ZenCode\CommerceFeed\Product\DimensionParser())->parse($short);
 }
 
-// ========== 2. XML FEED ENDPOINT ==========
-add_action( 'init', function() {
-    if ( ! isset( $_GET['xml'] ) || $_GET['xml'] !== 'customexport' ) {
-        return;
-    }
-
-    // Clean buffers and suppress warnings
-    while ( ob_get_level() ) ob_end_clean();
-    error_reporting( E_ALL & ~E_NOTICE & ~E_WARNING );
-
-    header( 'Content-Type: application/xml; charset=UTF-8' );
-
-    $csv_special_prices = (new \ZenCode\CommerceFeed\Pricing\CsvPriceProvider())->load('');
-
-    $repository = new \ZenCode\CommerceFeed\Infrastructure\WooCommerce\ProductRepository();
-
-    $snapshot_factory = new \ZenCode\CommerceFeed\Infrastructure\WooCommerce\ProductSnapshotFactory();
-    $mapper = (new \ZenCode\CommerceFeed\Infrastructure\WooCommerce\ProductMapperFactory())->create();
-    $writer = new \ZenCode\CommerceFeed\Xml\XmlFeedWriter();
-
-    $mapped_products = static function () use (
-        $repository,
-        $snapshot_factory,
-        $mapper,
-        $csv_special_prices
-    ): iterable {
-        foreach ($repository->products() as $product) {
-            $sku = $product->get_sku();
-
-            $data = $mapper->map(
-                $snapshot_factory->create($product),
-                $csv_special_prices[$sku] ?? null
-            );
-
-            if ($data !== null) {
-                yield $data;
-            }
-        }
-    };
-
-    echo $writer->toString($mapped_products());
-    exit;
-} );
-
 // ========== 3. ADMIN PREGLED XML CIJENA ==========
 add_action( 'admin_menu', function() {
     add_submenu_page(

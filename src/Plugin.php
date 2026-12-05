@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ZenCode\CommerceFeed;
 
+use ZenCode\CommerceFeed\Http\FeedEndpoint;
+
 final class Plugin
 {
     private static bool $booted = false;
@@ -17,5 +19,11 @@ final class Plugin
         self::$booted = true;
 
         require_once __DIR__ . '/Legacy.php';
+
+        $path = defined('ZENCODE_COMMERCE_FEED_PATH')
+            ? (string) constant('ZENCODE_COMMERCE_FEED_PATH')
+            : '';
+
+        (new FeedEndpoint($path))->register();
     }
 }
