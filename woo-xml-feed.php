@@ -15,11 +15,16 @@ defined('ABSPATH') || exit;
 
 $autoload = __DIR__ . '/vendor/autoload.php';
 
-if (PHP_VERSION_ID < 80200 || !is_readable($autoload) || !class_exists('XMLWriter')) {
+if (
+    PHP_VERSION_ID < 80200
+    || !is_readable($autoload)
+    || !class_exists('XMLWriter')
+    || !class_exists('XMLReader')
+) {
     add_action('admin_notices', static function (): void {
         if (current_user_can('activate_plugins')) {
             echo '<div class="notice notice-error"><p>';
-            echo esc_html('WooCommerce XML Feed requires PHP 8.2, XMLWriter and Composer dependencies.');
+            echo esc_html('WooCommerce XML Feed requires PHP 8.2 or later, XMLWriter, XMLReader and Composer dependencies.');
             echo '</p></div>';
         }
     });

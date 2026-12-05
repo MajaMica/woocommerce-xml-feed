@@ -54,7 +54,7 @@ final class XmlFeedWriter
         $this->ensure(
             $writer->startDocument('1.0', 'UTF-8')
         );
-        $this->ensure($writer->startElement('Products'));
+        $this->ensure($writer->startElement(FeedSchema::ROOT));
 
         foreach ($products as $product) {
             $this->writeProduct($writer, $product);
@@ -68,28 +68,20 @@ final class XmlFeedWriter
         XMLWriter $writer,
         ProductData $product
     ): void {
-        $fields = [
-            'EAN' => $product->ean,
-            'SKU' => $product->sku,
-            'Name' => $product->name,
-            'Description' => $product->description,
-            'Images' => implode('|', $product->images),
-            'Brand' => $product->brand,
-            'BackendCategory' => $product->categoryPath,
-            'NabavnaCena' => $product->purchasePrice,
-            'ProdajnaCena' => $product->salePrice,
-            'TaxClass' => $product->taxClass,
-            'Width' => $this->normalizer->normalize($product->width),
-            'Length' => $this->normalizer->normalize($product->length),
-            'Height' => $this->normalizer->normalize($product->height),
-            'Weight' => $this->normalizer->normalize($product->weight),
-            'Color' => $product->color,
-            'Size' => $product->size,
-            'GroupID' => $product->groupId,
-            'Lager' => $product->stock,
-        ];
+        $fields = [];
 
-        $this->ensure($writer->startElement('Product'));
+        foreach (FeedSchema::FIELDS as $element => $property) {
+            $value = $product->{$property};
+
+            $fields[$element] = match ($property) {
+                'images' => implode('|', $value),
+                'width', 'length', 'height', 'weight' =>
+                    $this->normalizer->normalize($value),
+                default => $value,
+            };
+        }
+
+        $this->ensure($writer->startElement(FeedSchema::PRODUCT));
 
         foreach ($fields as $name => $value) {
             $this->ensure($writer->startElement($name));
