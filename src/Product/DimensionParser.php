@@ -20,8 +20,12 @@ final class DimensionParser
         $number = self::NUMBER;
 
         $patterns = [
-            '/Š\s*:?\s*(' . $number . ')\s*(?:cm)?\s*D\s*:?\s*(' . $number . ')\s*(?:cm)?\s*V\s*:?\s*(' . $number . ')(?![\d.,])/iu',
-            '/(?<![\d.,+\-xX×])(' . $number . ')\s*[xX×]\s*(' . $number . ')\s*[xX×]\s*(' . $number . ')(?![\d.,]|\s*[xX×])/u',
+            '/Š\s*:?\s*(' . $number . ')\s*(?:cm)?'
+                . '\s*D\s*:?\s*(' . $number . ')\s*(?:cm)?'
+                . '\s*V\s*:?\s*(' . $number . ')(?![\d.,])/iu',
+            '/(?<![\d.,+\-xX×])(' . $number . ')'
+                . '\s*[xX×]\s*(' . $number . ')'
+                . '\s*[xX×]\s*(' . $number . ')(?![\d.,]|\s*[xX×])/u',
         ];
 
         foreach ($patterns as $pattern) {

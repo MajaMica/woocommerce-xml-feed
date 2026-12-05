@@ -7,8 +7,6 @@ namespace ZenCode\CommerceFeed\Tests\Unit;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-require_once dirname(__DIR__) . '/Fixtures/legacy-bootstrap.php';
-
 final class LegacyDimensionTest extends TestCase
 {
     #[DataProvider('dimensionCases')]

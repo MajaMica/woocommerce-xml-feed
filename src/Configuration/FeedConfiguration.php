@@ -31,12 +31,14 @@ final readonly class FeedConfiguration
             );
         }
 
-        foreach ([
-            $this->brandAttribute,
-            $this->colorAttribute,
-            $this->sizeAttribute,
-            $this->eanMetaKey
-        ] as $key) {
+        foreach (
+            [
+                $this->brandAttribute,
+                $this->colorAttribute,
+                $this->sizeAttribute,
+                $this->eanMetaKey
+            ] as $key
+        ) {
             if (trim($key) === '') {
                 throw new InvalidArgumentException(
                     'Product mapping keys must not be empty.'

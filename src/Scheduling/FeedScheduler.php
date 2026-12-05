@@ -58,11 +58,13 @@ final class FeedScheduler
             return;
         }
 
-        if (as_has_scheduled_action(
-            self::RECURRING,
-            [],
-            self::GROUP
-        )) {
+        if (
+            as_has_scheduled_action(
+                self::RECURRING,
+                [],
+                self::GROUP
+            )
+        ) {
             return;
         }
 
@@ -88,11 +90,13 @@ final class FeedScheduler
             );
         }
 
-        if (as_has_scheduled_action(
-            self::MANUAL,
-            [],
-            self::GROUP
-        )) {
+        if (
+            as_has_scheduled_action(
+                self::MANUAL,
+                [],
+                self::GROUP
+            )
+        ) {
             return;
         }
 

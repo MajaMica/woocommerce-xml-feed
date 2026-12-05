@@ -189,11 +189,19 @@ final class DimensionResolverTest extends TestCase
         $resolver = new DimensionResolver();
 
         $first = $resolver->resolve(
-            '', '', '', '5', '45x35x60'
+            '',
+            '',
+            '',
+            '5',
+            '45x35x60'
         );
 
         $second = $resolver->resolve(
-            '', '', '', '', ''
+            '',
+            '',
+            '',
+            '',
+            ''
         );
 
         self::assertSame('45', $first['width']);

@@ -15,20 +15,22 @@ final class ProductChangeListener
 
     public function register(): void
     {
-        foreach ([
-            'woocommerce_new_product',
-            'woocommerce_update_product',
-            'woocommerce_delete_product',
-            'woocommerce_trash_product',
-            'woocommerce_new_product_variation',
-            'woocommerce_update_product_variation',
-            'woocommerce_delete_product_variation',
-            'woocommerce_product_set_stock',
-            'woocommerce_variation_set_stock',
-            'woocommerce_product_set_stock_status',
-            'woocommerce_variation_set_stock_status',
-            'woocommerce_scheduled_sales'
-        ] as $hook) {
+        foreach (
+            [
+                'woocommerce_new_product',
+                'woocommerce_update_product',
+                'woocommerce_delete_product',
+                'woocommerce_trash_product',
+                'woocommerce_new_product_variation',
+                'woocommerce_update_product_variation',
+                'woocommerce_delete_product_variation',
+                'woocommerce_product_set_stock',
+                'woocommerce_variation_set_stock',
+                'woocommerce_product_set_stock_status',
+                'woocommerce_variation_set_stock_status',
+                'woocommerce_scheduled_sales'
+            ] as $hook
+        ) {
             add_action($hook, [$this, 'changed'], 20, 0);
         }
 

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Plugin Name: WooCommerce XML Feed
  * Description: XML product feeds for WooCommerce partner integrations.
@@ -25,7 +26,10 @@ if (
     add_action('admin_notices', static function (): void {
         if (current_user_can('activate_plugins')) {
             echo '<div class="notice notice-error"><p>';
-            echo esc_html('WooCommerce XML Feed requires PHP 8.2 or later, XMLWriter, XMLReader and Composer dependencies.');
+            echo esc_html(
+                'WooCommerce XML Feed requires PHP 8.2 or later, '
+                . 'XMLWriter, XMLReader and Composer dependencies.'
+            );
             echo '</p></div>';
         }
     });

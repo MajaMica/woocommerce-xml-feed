@@ -13,8 +13,7 @@ final class FeedPath
     public function validate(
         string $path,
         array $publicRoots = []
-    ): string
-    {
+    ): string {
         $file = new LocalFile();
 
         try {

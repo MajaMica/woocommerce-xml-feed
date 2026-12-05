@@ -139,12 +139,14 @@ final class FeedValidator
                 $this->invalid();
             }
 
-            if (in_array($type, [
-                XMLReader::TEXT,
-                XMLReader::CDATA,
-                XMLReader::WHITESPACE,
-                XMLReader::SIGNIFICANT_WHITESPACE,
-            ], true)) {
+            if (
+                in_array($type, [
+                    XMLReader::TEXT,
+                    XMLReader::CDATA,
+                    XMLReader::WHITESPACE,
+                    XMLReader::SIGNIFICANT_WHITESPACE,
+                ], true)
+            ) {
                 if ($fieldOpen && $depth === 3) {
                     continue;
                 }

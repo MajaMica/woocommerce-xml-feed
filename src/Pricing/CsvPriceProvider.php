@@ -118,7 +118,6 @@ final class CsvPriceProvider
             fgetcsv($buffer, 0, ',', '"', '');
 
             while (($row = fgetcsv($buffer, 0, ',', '"', '')) !== false) {
-
                 if (++$rows > $this->maxRows) {
                     throw new RuntimeException(
                         'CSV price file exceeds the row limit.'
@@ -183,5 +182,4 @@ final class CsvPriceProvider
 
         return $prices;
     }
-
 }

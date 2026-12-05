@@ -21,10 +21,12 @@
         "php-stubs/woocommerce-stubs": "^11.3",
         "phpstan/phpstan": "^2.4",
         "phpunit/phpunit": "^11.5",
+        "squizlabs/php_codesniffer": "^4.0",
         "szepeviktor/phpstan-wordpress": "^2.0"
     },
     "scripts": {
         "test": "phpunit",
-        "analyse": "phpstan analyse --memory-limit=1G"
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "lint": "phpcs"
     }
 }
