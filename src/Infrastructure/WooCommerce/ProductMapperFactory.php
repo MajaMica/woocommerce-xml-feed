@@ -21,7 +21,10 @@ final class ProductMapperFactory
     public function create(
         ?PricingPolicy $pricingPolicy = null,
         ?StockPolicy $stockPolicy = null,
-        CategoryMode $categoryMode = CategoryMode::Legacy
+        CategoryMode $categoryMode = CategoryMode::Legacy,
+        string $brandAttribute = 'pa_brand',
+        string $colorAttribute = 'pa_color',
+        string $sizeAttribute = 'pa_size'
     ): ProductMapper {
         return new ProductMapper(
             pricingEngine: new PricingEngine(
@@ -51,7 +54,10 @@ final class ProductMapperFactory
                     return is_wp_error($terms)
                         ? []
                         : $terms;
-                }
+                },
+                $brandAttribute,
+                $colorAttribute,
+                $sizeAttribute
             ),
             categoryResolver: new CategoryResolver(
                 static function (int $id): ?array {
