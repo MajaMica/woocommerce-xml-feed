@@ -61,6 +61,12 @@ try {
         );
     }
 
+    $hash = hash_file('sha256', $destination);
+
+    if ($hash === false) {
+        throw new RuntimeException('Unable to calculate feed SHA-256.');
+    }
+
     echo json_encode([
         'products' => $result->productCount,
         'duration_ms' => round($elapsed, 3),
@@ -71,6 +77,7 @@ try {
             $result->productCount / ($elapsed / 1000),
             2
         ),
+        'sha256' => $hash,
         'validation' => 'PASS',
     ], JSON_THROW_ON_ERROR) . PHP_EOL;
 } finally {
