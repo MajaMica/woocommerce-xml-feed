@@ -4,6 +4,7 @@
 
     <file>src</file>
     <file>tests</file>
+    <file>benchmarks</file>
     <file>woo-xml-feed.php</file>
 
     <exclude-pattern>*/src/Legacy.php</exclude-pattern>
