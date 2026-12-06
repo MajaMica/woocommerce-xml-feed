@@ -44,7 +44,11 @@ final class WooCommerceProductSource
             sizeAttribute: $configuration->sizeAttribute
         );
 
-        foreach ($repository->products() as $product) {
+        $runtimeCache = new RuntimeCacheManager(
+            $configuration->releaseRuntimeCache
+        );
+
+        foreach ($repository->products($runtimeCache->release(...)) as $product) {
             $snapshot = $snapshotFactory->create($product);
 
             $data = $mapper->map(

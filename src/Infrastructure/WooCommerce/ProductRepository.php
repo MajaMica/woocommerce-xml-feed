@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ZenCode\CommerceFeed\Infrastructure\WooCommerce;
 
+use Closure;
 use Generator;
 use InvalidArgumentException;
 use RuntimeException;
@@ -22,7 +23,7 @@ final class ProductRepository
     }
 
     /** @return Generator<int, WC_Product> */
-    public function products(): Generator
+    public function products(?Closure $onBatchComplete = null): Generator
     {
         $page = 1;
 
@@ -55,6 +56,10 @@ final class ProductRepository
                 }
 
                 yield $product;
+            }
+
+            if ($ids !== [] && $onBatchComplete !== null) {
+                $onBatchComplete();
             }
 
             $page++;

@@ -23,7 +23,8 @@ final readonly class FeedConfiguration
         public string $sizeAttribute = 'pa_size',
         public string $eanMetaKey = '_alg_ean',
         public string $csvPath = '',
-        public int $batchSize = 100
+        public int $batchSize = 100,
+        public bool $releaseRuntimeCache = true
     ) {
         if ($this->batchSize < 1) {
             throw new InvalidArgumentException(
