@@ -4,7 +4,7 @@ Generates a WooCommerce product XML feed in batches, validates it and publishes 
 
 ![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4)
 ![PHPStan](https://img.shields.io/badge/PHPStan-Level%2010-brightgreen)
-![CI](https://github.com/MajaMica/woocommerce-xml-feed/actions/workflows/ci.yml/badge.svg?branch=modernization/v2)
+![CI](https://github.com/MajaMica/woocommerce-xml-feed/actions/workflows/ci.yml/badge.svg?branch=main)
 ![License](https://img.shields.io/badge/License-GPL--2.0--or--later-blue)
 
 ## Quick Start
